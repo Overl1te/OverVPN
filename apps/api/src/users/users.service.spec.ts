@@ -36,6 +36,8 @@ describe('UsersService bulk actions', () => {
       statusReason: 'quota',
       note: null,
       tags: [],
+      bypassEntries: [],
+      bypassConfigured: false,
       expireAt: null,
       dataLimitBytes: 100n,
       usedUploadBytes: 40n,

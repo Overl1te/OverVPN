@@ -21,6 +21,7 @@ import {
   Tooltip,
   Typography,
 } from 'antd';
+import { bypassEntriesSchema } from '@overvpn/shared/schemas';
 import { DownOutlined, QrcodeOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
@@ -186,10 +187,18 @@ export function UserDetailPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: Record<string, unknown>) => {
+      const bypassEntries = ((values.bypassEntries as string) ?? '')
+        .split(/\r?\n/)
+        .map((v) => v.trim().toLowerCase())
+        .filter(Boolean);
+      const existingBypass = userQuery.data?.bypassEntries ?? [];
       const payload = {
         username: values.username as string,
         status: values.status as string | undefined,
         planId: values.planId as string,
+        ...(JSON.stringify(bypassEntries) !== JSON.stringify(existingBypass)
+          ? { bypassEntries }
+          : {}),
       };
 
       return isNew ? await createUser(payload as never) : await updateUser(id!, payload as never);
@@ -254,6 +263,7 @@ export function UserDetailPage() {
         username: user.username,
         status: user.status,
         planId: user.planId,
+        bypassEntries: user.bypassEntries.join('\n'),
       });
     }
   }, [user, form]);
@@ -333,6 +343,25 @@ export function UserDetailPage() {
         />
       </Form.Item>
 
+      <Form.Item
+        name="bypassEntries"
+        label={t('users.bypassEntries')}
+        extra={t('users.bypassHelp')}
+        rules={[
+          {
+            validator: async (_, value: string | undefined) => {
+              const entries = (value ?? '')
+                .split(/\r?\n/)
+                .map((v) => v.trim())
+                .filter(Boolean);
+              if (!bypassEntriesSchema.safeParse(entries).success)
+                throw new Error(t('users.bypassInvalid'));
+            },
+          },
+        ]}
+      >
+        <Input.TextArea rows={4} placeholder="example.com\n192.0.2.1\n2001:db8::/32" />
+      </Form.Item>
       <MutateOnly>
         <Button
           type="primary"

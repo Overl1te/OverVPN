@@ -60,6 +60,8 @@ const subscriptionInfoSelect = {
 
 const subscriptionUserSelect = {
   ...subscriptionInfoSelect,
+  bypassEntries: true,
+  bypassConfigured: true,
   inboundAssignments: {
     where: {
       status: 'ACTIVE',
@@ -97,6 +99,7 @@ type SubscriptionUserRow = Prisma.UserGetPayload<{
 export type SubscriptionProfileAccess =
   | {
       kind: 'ready';
+      bypassEntries: string[] | null;
       info: SubscriptionInfo;
       profile: SubscriptionProfileDescriptor;
     }
@@ -189,7 +192,12 @@ export class SubscriptionsService {
     if (profile.endpoints.length === 0) {
       return { kind: 'empty', info };
     }
-    return { kind: 'ready', info, profile };
+    return {
+      kind: 'ready',
+      info,
+      profile,
+      bypassEntries: user.bypassConfigured ? user.bypassEntries : null,
+    };
   }
 
   private async loadInfo(token: string): Promise<SubscriptionInfoRow> {

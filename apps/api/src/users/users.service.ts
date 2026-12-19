@@ -148,6 +148,12 @@ export class UsersService {
               statusReason: normalized.statusReason,
               note: input.note,
               tags: [...new Set(input.tags)],
+              bypassEntries: [
+                ...new Set(
+                  (input.bypassEntries ?? []).map((v) => v.toLowerCase()),
+                ),
+              ],
+              bypassConfigured: (input.bypassEntries?.length ?? 0) > 0,
               expireAt,
               dataLimitBytes,
               usedUploadBytes: 0n,
@@ -283,6 +289,11 @@ export class UsersService {
             statusReason: normalized.statusReason,
             note: input.note,
             tags: input.tags ? [...new Set(input.tags)] : undefined,
+            bypassEntries: input.bypassEntries
+              ? [...new Set(input.bypassEntries.map((v) => v.toLowerCase()))]
+              : undefined,
+            bypassConfigured:
+              input.bypassEntries !== undefined ? true : undefined,
             planId: input.planId,
             expireAt,
             dataLimitBytes,
@@ -1084,6 +1095,7 @@ export class UsersService {
       statusReason: user.statusReason as UserStatusReason | null,
       note: user.note,
       tags: user.tags,
+      bypassEntries: user.bypassEntries,
       expireAt: user.expireAt?.toISOString() ?? null,
       dataLimitBytes: user.dataLimitBytes?.toString() ?? null,
       usedUploadBytes: user.usedUploadBytes.toString(),

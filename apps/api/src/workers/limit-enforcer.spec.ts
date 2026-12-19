@@ -313,6 +313,8 @@ function userFixture(overrides: Partial<User> = {}): User {
     statusReason: null,
     note: null,
     tags: [],
+    bypassEntries: [],
+    bypassConfigured: false,
     expireAt: null,
     dataLimitBytes: null,
     usedUploadBytes: 0n,

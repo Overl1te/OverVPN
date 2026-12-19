@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "bypassEntries" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[], ADD COLUMN "bypassConfigured" BOOLEAN NOT NULL DEFAULT false;

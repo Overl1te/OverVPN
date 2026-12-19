@@ -238,6 +238,8 @@ function storedUser(): User {
     statusReason: null,
     note: null,
     tags: [],
+    bypassEntries: [],
+    bypassConfigured: false,
     expireAt: null,
     dataLimitBytes: null,
     usedUploadBytes: 10n,

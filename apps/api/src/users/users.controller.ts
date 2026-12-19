@@ -66,6 +66,12 @@ class CreateUserDto {
   note?: string | null;
   @ApiPropertyOptional({ type: [String], maxItems: 50 })
   tags?: string[];
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: 25,
+    description: 'Domains, IP addresses, or CIDRs excluded from Happ tunnel',
+  })
+  bypassEntries?: string[];
   @ApiPropertyOptional({ format: 'uuid', nullable: true })
   planId?: string | null;
   @ApiPropertyOptional({ format: 'date-time', nullable: true })
@@ -127,6 +133,8 @@ class UserDto implements UserResult {
   note!: string | null;
   @ApiProperty({ type: [String] })
   tags!: string[];
+  @ApiProperty({ type: [String] })
+  bypassEntries!: string[];
   @ApiPropertyOptional({ format: 'date-time', nullable: true })
   expireAt!: string | null;
   @ApiPropertyOptional({ type: String, nullable: true })

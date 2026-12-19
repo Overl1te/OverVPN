@@ -207,6 +207,8 @@ model User {
   statusReason       String?                 @db.VarChar(32)
   note               String?
   tags               String[]                @default([])
+  bypassEntries      String[]                @default([])
+  bypassConfigured   Boolean                 @default(false)
   expireAt           DateTime?               @db.Timestamptz(3)
   dataLimitBytes     BigInt?
   usedUploadBytes    BigInt                  @default(0)

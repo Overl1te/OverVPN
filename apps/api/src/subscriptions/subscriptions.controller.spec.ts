@@ -149,6 +149,55 @@ describe('SubscriptionsController', () => {
     expect(builder.render).toHaveBeenCalledWith('links', profile);
   });
 
+  it('delivers personal routing only to Happ and sends empty rules when cleared', async () => {
+    service.profile.mockResolvedValueOnce({
+      kind: 'ready',
+      info,
+      profile,
+      bypassEntries: ['example.com', '192.0.2.0/24'],
+    });
+    const response = await request(app.getHttpServer())
+      .get(`/api/sub/${TOKEN}`)
+      .set('User-Agent', 'Happ/4.7')
+      .expect(200);
+    const routing = JSON.parse(
+      Buffer.from(
+        response.headers.routing.slice('happ://routing/onadd/'.length),
+        'base64',
+      ).toString(),
+    ) as { DirectSites: string[]; DirectIp: string[] };
+    expect(routing.DirectSites).toEqual(['domain:example.com']);
+    expect(routing.DirectIp).toEqual(['192.0.2.0/24']);
+    service.profile.mockResolvedValueOnce({
+      kind: 'ready',
+      info,
+      profile,
+      bypassEntries: [],
+    });
+    const cleared = await request(app.getHttpServer())
+      .get(`/api/sub/${TOKEN}`)
+      .set('User-Agent', 'Happ/4.7')
+      .expect(200);
+    const empty = JSON.parse(
+      Buffer.from(
+        cleared.headers.routing.slice('happ://routing/onadd/'.length),
+        'base64',
+      ).toString(),
+    ) as { DirectSites: string[]; DirectIp: string[] };
+    expect(empty.DirectSites).toEqual([]);
+    expect(empty.DirectIp).toEqual([]);
+    service.profile.mockResolvedValueOnce({
+      kind: 'ready',
+      info,
+      profile,
+      bypassEntries: ['example.com'],
+    });
+    const other = await request(app.getHttpServer())
+      .get(`/api/sub/${TOKEN}`)
+      .set('User-Agent', 'Clash')
+      .expect(200);
+    expect(other.headers.routing).toBeUndefined();
+  });
   it('serves AmneziaWG native configs on a dedicated path', async () => {
     const awgProfile = {
       title: 'OverVPN - alice',

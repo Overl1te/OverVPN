@@ -1,3 +1,4 @@
+import { buildHappRoutingHeader } from './happ-routing';
 import {
   Controller,
   Get,
@@ -339,6 +340,15 @@ export class SubscriptionsController {
       throw new ApiException('SUBSCRIPTION_EMPTY', HttpStatus.CONFLICT);
     }
 
+    if (
+      /happ/i.test(headerValue(userAgent) ?? '') &&
+      Array.isArray(access.bypassEntries)
+    ) {
+      response.setHeader(
+        'routing',
+        buildHappRoutingHeader(access.bypassEntries),
+      );
+    }
     const format = negotiateSubscriptionFormat(query.format, accept, userAgent);
     const rendered = this.profiles.render(format, access.profile);
     response.type(rendered.contentType);

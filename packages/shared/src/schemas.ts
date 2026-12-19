@@ -182,6 +182,25 @@ export const totpEnableResponseSchema = z
   .strict();
 export type TotpEnableResponse = z.infer<typeof totpEnableResponseSchema>;
 
+// Keep routing headers small enough for common reverse proxies.
+export const bypassEntrySchema = z
+  .string()
+  .trim()
+  .max(100)
+  .refine((value) => {
+    if (
+      z.ipv4().safeParse(value).success ||
+      z.ipv6().safeParse(value).success ||
+      z.cidrv4().safeParse(value).success ||
+      z.cidrv6().safeParse(value).success
+    )
+      return true;
+    if (/^[0-9.]+$/.test(value)) return false;
+    return /^(?=.{1,100}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(
+      value,
+    );
+  }, 'Enter a domain, IP address, or CIDR');
+export const bypassEntriesSchema = z.array(bypassEntrySchema).max(25);
 export const userSchema = z
   .object({
     id: idSchema,
@@ -191,6 +210,7 @@ export const userSchema = z
     statusReason: userStatusReasonSchema.nullable(),
     note: z.string().nullable(),
     tags: z.array(z.string()),
+    bypassEntries: z.array(z.string()),
     expireAt: isoDateTimeSchema.nullable(),
     dataLimitBytes: byteCountSchema.nullable(),
     usedUploadBytes: byteCountSchema,
@@ -231,6 +251,7 @@ export const createUserSchema = z
     statusReason: userStatusReasonSchema.nullable().optional(),
     note: z.string().trim().max(4_000).nullable().optional(),
     tags: z.array(tagSchema).max(50).optional().default([]),
+    bypassEntries: bypassEntriesSchema.optional(),
     planId: idSchema.nullable().optional(),
     ...userLimitsSchema,
   })
@@ -248,6 +269,7 @@ export const updateUserSchema = z
     statusReason: userStatusReasonSchema.nullable().optional(),
     note: z.string().trim().max(4_000).nullable().optional(),
     tags: z.array(tagSchema).max(50).optional(),
+    bypassEntries: bypassEntriesSchema.optional(),
     planId: idSchema.nullable().optional(),
     ...userLimitsSchema,
   })
