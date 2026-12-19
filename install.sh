@@ -1288,6 +1288,8 @@ derive_enabled_cores() {
   [[ ",$cores," == *,xray,* ]] && CFG_XRAY_ENABLED="true"
   [[ ",$cores," == *,mtproxy,* ]] && CFG_MTPROXY_ENABLED="true"
   [[ ",$cores," == *,amneziawg,* ]] && CFG_AMNEZIAWG_ENABLED="true"
+  # A disabled core is valid configuration, not an error under set -e.
+  return 0
 }
 
 set_protocol_port() {
@@ -4785,4 +4787,6 @@ main() {
   esac
 }
 
-main "$@"
+if [[ "${BASH_SOURCE[0]:-$0}" == "$0" ]]; then
+  main "$@"
+fi
