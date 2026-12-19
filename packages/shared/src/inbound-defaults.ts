@@ -333,7 +333,7 @@ export function buildDefaultInboundSettings(
         shortIds: [''],
         flow: 'xtls-rprx-vision',
         transport: 'none',
-        fingerprint: 'chrome',
+        fingerprint: 'firefox',
       };
     case 'TROJAN':
       return {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { vlessRealityInboundSettingsSchema } from '../dist/schemas.js';
 import type {
   Hysteria2InboundSettings,
   TrojanInboundSettings,
@@ -147,6 +148,7 @@ describe('buildDefaultInboundSettings', () => {
     assert.equal(reality.listenPort, 4443);
     assert.equal(reality.publicPort, 4443);
     assert.equal(reality.handshakePort, 443);
+    assert.equal(reality.fingerprint, 'firefox');
 
     const trojan = buildDefaultInboundSettings('TROJAN', context);
     assert.equal(trojan.listenPort, 8444);
@@ -340,5 +342,23 @@ describe('applyVpnTlsPathsFallback', () => {
     assert.equal(patched.settings.tls.mode, 'FILES');
     assert.equal(patched.settings.tls.clientInsecure, true);
     assert.equal(patched.settings.tls.certificatePath, '/var/lib/sing-box-certs/vpn-fullchain.pem');
+  });
+});
+
+describe('VLESS REALITY fingerprint settings', () => {
+  it('defaults to Firefox without overwriting an explicit Chrome fingerprint', () => {
+    const settings = {
+      listenHost: '0.0.0.0',
+      listenPort: 4443,
+      publicHost: 'vpn.example.com',
+      handshakeServer: 'www.cloudflare.com',
+      serverNames: ['www.cloudflare.com'],
+      shortIds: [''],
+    };
+    assert.equal(vlessRealityInboundSettingsSchema.parse(settings).fingerprint, 'firefox');
+    assert.equal(
+      vlessRealityInboundSettingsSchema.parse({ ...settings, fingerprint: 'chrome' }).fingerprint,
+      'chrome',
+    );
   });
 });

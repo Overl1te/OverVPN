@@ -1133,7 +1133,7 @@ export const vlessRealityInboundSettingsSchema = z
     shortIds: z.array(realityShortIdSchema).min(1).max(64),
     flow: vlessFlowSchema.default('xtls-rprx-vision'),
     transport: z.literal('none').default('none'),
-    fingerprint: realityFingerprintSchema.default('chrome'),
+    fingerprint: realityFingerprintSchema.default('firefox'),
     privateKey: z
       .string()
       .min(40)
