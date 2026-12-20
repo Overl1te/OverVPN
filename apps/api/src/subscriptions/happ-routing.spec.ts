@@ -3,7 +3,14 @@ import { buildHappRoutingHeader } from './happ-routing';
 describe('Happ routing header', () => {
   it('sends domains and IP ranges as direct rules, including when cleared', () => {
     for (const entries of [
-      ['example.com', '192.0.2.0/24', '2001:db8::1'],
+      [
+        'example.com',
+        'geosite:category-ru',
+        'geosite:yandex',
+        'geoip:ru',
+        '192.0.2.0/24',
+        '2001:db8::1',
+      ],
       [],
     ]) {
       const header = buildHappRoutingHeader(entries);
@@ -15,10 +22,12 @@ describe('Happ routing header', () => {
         ).toString(),
       ) as { DirectSites: string[]; DirectIp: string[]; GlobalProxy: boolean };
       expect(profile.DirectSites).toEqual(
-        entries.length ? ['domain:example.com'] : [],
+        entries.length
+          ? ['domain:example.com', 'geosite:category-ru', 'geosite:yandex']
+          : [],
       );
       expect(profile.DirectIp).toEqual(
-        entries.length ? ['192.0.2.0/24', '2001:db8::1'] : [],
+        entries.length ? ['geoip:ru', '192.0.2.0/24', '2001:db8::1'] : [],
       );
       expect(profile.GlobalProxy).toBe(true);
     }

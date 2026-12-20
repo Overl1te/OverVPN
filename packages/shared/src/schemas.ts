@@ -195,11 +195,12 @@ export const bypassEntrySchema = z
       z.cidrv6().safeParse(value).success
     )
       return true;
+    if (/^(?:geosite|geoip):[a-z0-9][a-z0-9_-]*$/i.test(value)) return true;
     if (/^[0-9.]+$/.test(value)) return false;
     return /^(?=.{1,100}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(
       value,
     );
-  }, 'Enter a domain, IP address, or CIDR');
+  }, 'Enter a domain, IP address, CIDR, geosite or geoip category');
 export const bypassEntriesSchema = z.array(bypassEntrySchema).max(25);
 export const userSchema = z
   .object({
