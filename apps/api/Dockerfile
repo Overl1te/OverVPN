@@ -9,6 +9,11 @@ RUN apk add --no-cache build-base git
 WORKDIR /source
 RUN git clone --branch "${SING_BOX_VERSION}" --depth 1 https://github.com/SagerNet/sing-box.git . \
     && test "$(git rev-parse HEAD)" = "${SING_BOX_COMMIT}"
+COPY deploy/sing-box/online-metadata.patch /tmp/online-metadata.patch
+COPY deploy/sing-box/online_metadata_test.go experimental/clashapi/trafficontrol/online_metadata_test.go
+RUN git apply --check /tmp/online-metadata.patch \
+    && git apply /tmp/online-metadata.patch \
+    && CGO_ENABLED=0 go test ./experimental/clashapi/trafficontrol
 RUN export CGO_ENABLED=0 GOOS="${TARGETOS:-linux}" GOARCH="${TARGETARCH:-amd64}" \
     && export TAGS="$(cat release/DEFAULT_BUILD_TAGS_OTHERS),with_v2ray_api" \
     && export VERSION="$(go run ./cmd/internal/read_tag)" \

@@ -261,6 +261,42 @@ describe('SingBoxProvider', () => {
     });
   });
 
+  it('attributes online connections using authenticated sing-box metadata', async () => {
+    const http = new FakeHttpAdapter([]);
+    jest.spyOn(http, 'getJson').mockResolvedValue({
+      status: 200,
+      latencyMs: 1,
+      body: {
+        connections: [
+          {
+            id: 'conn-1',
+            metadata: {
+              user: 'd465128d-2cb5-431f-8843-00dcf6292a33',
+              inbound: 'vpn-in',
+              type: 'vless/vpn-in',
+              sourceIP: '192.0.2.1',
+            },
+            upload: 1,
+            download: 2,
+          },
+        ],
+      },
+    });
+    const result = await createProvider(
+      successfulProcess(),
+      new FakeReloadAdapter(),
+      http,
+    ).getOnlineClients();
+    expect(result.clients).toEqual([
+      expect.objectContaining({
+        panelUserId: 'd465128d-2cb5-431f-8843-00dcf6292a33',
+        inboundTag: 'vpn-in',
+        ipAddress: '192.0.2.1',
+      }),
+    ]);
+    expect(result.partial).toBe(false);
+  });
+
   function createProvider(
     process: ProcessAdapter,
     reload: ReloadHandshakeAdapter,
