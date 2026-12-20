@@ -93,6 +93,7 @@ describe('UsersService bulk actions', () => {
         Promise.resolve([{ ...user, tags: [...user.tags] }]),
       ),
       findUnique: jest.fn().mockResolvedValue(null),
+      findFirst: jest.fn(() => Promise.resolve({ ...user })),
       update: jest.fn(
         ({
           data,
@@ -179,6 +180,18 @@ describe('UsersService bulk actions', () => {
     );
   });
 
+  it('saves bypass rules without requesting a core apply or resetting limits', async () => {
+    const result = await service.update(
+      user.id,
+      { bypassEntries: ['Example.com'] },
+      actor,
+      metadata,
+    );
+    expect(result.bypassEntries).toEqual(['example.com']);
+    expect(result.needsApply).toBe(false);
+    expect(result.dataLimitBytes).toBe('100');
+    expect(core.recordPending).not.toHaveBeenCalled();
+  });
   it('resets traffic and deterministically removes a quota limitation', async () => {
     const result = await service.bulk(
       { action: 'reset-traffic', userIds: [user.id] },

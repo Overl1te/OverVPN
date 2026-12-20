@@ -193,14 +193,21 @@ export function UserDetailPage() {
         .filter(Boolean);
       const existingBypass = userQuery.data?.bypassEntries ?? [];
       const payload = {
-        username: values.username as string,
-        status: values.status as string | undefined,
-        planId: values.planId as string,
+        ...(isNew || values.username !== userQuery.data?.username
+          ? { username: values.username as string }
+          : {}),
+        ...(isNew || values.status !== userQuery.data?.status
+          ? { status: values.status as string }
+          : {}),
+        ...(isNew || values.planId !== userQuery.data?.planId
+          ? { planId: values.planId as string }
+          : {}),
         ...(JSON.stringify(bypassEntries) !== JSON.stringify(existingBypass)
           ? { bypassEntries }
           : {}),
       };
 
+      if (!isNew && Object.keys(payload).length === 0) return userQuery.data!;
       return isNew ? await createUser(payload as never) : await updateUser(id!, payload as never);
     },
     onSuccess: (user) => {

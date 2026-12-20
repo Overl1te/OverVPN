@@ -246,6 +246,34 @@ export class UsersService {
         if (!before) {
           throw new ApiException('NOT_FOUND', HttpStatus.NOT_FOUND);
         }
+        if (
+          input.bypassEntries !== undefined &&
+          Object.keys(input).length === 1
+        ) {
+          const user = await tx.user.update({
+            where: { id },
+            data: {
+              bypassEntries: [
+                ...new Set(input.bypassEntries.map((v) => v.toLowerCase())),
+              ],
+              bypassConfigured: true,
+            },
+          });
+          await this.audit.record(
+            {
+              actorAdminId: actor.id,
+              action: 'USER_UPDATE',
+              resourceType: 'user',
+              resourceId: id,
+              requestId: metadata.requestId,
+              ipAddress: metadata.ipAddress,
+              before,
+              after: user,
+            },
+            tx,
+          );
+          return user;
+        }
         const plan =
           input.planId === undefined
             ? undefined
