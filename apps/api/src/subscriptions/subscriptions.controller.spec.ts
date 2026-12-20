@@ -165,7 +165,8 @@ describe('SubscriptionsController', () => {
         response.headers.routing.slice('happ://routing/onadd/'.length),
         'base64',
       ).toString(),
-    ) as { DirectSites: string[]; DirectIp: string[] };
+    ) as { DirectSites: string[]; DirectIp: string[]; GlobalProxy: boolean };
+    expect(routing.GlobalProxy).toBe(true);
     expect(routing.DirectSites).toEqual(['domain:example.com']);
     expect(routing.DirectIp).toEqual(['192.0.2.0/24']);
     service.profile.mockResolvedValueOnce({
@@ -183,7 +184,8 @@ describe('SubscriptionsController', () => {
         cleared.headers.routing.slice('happ://routing/onadd/'.length),
         'base64',
       ).toString(),
-    ) as { DirectSites: string[]; DirectIp: string[] };
+    ) as { DirectSites: string[]; DirectIp: string[]; GlobalProxy: boolean };
+    expect(empty.GlobalProxy).toBe(true);
     expect(empty.DirectSites).toEqual([]);
     expect(empty.DirectIp).toEqual([]);
     service.profile.mockResolvedValueOnce({

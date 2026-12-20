@@ -5,7 +5,7 @@ export function buildHappRoutingHeader(entries: string[]): string {
   );
   const profile = {
     Name: 'OverVPN',
-    GlobalProxy: false,
+    GlobalProxy: true,
     DomainStrategy: 'IPIfNonMatch',
     DirectSites: sites.map((site) => `domain:${site}`),
     DirectIp: entries.filter((entry) => !sites.includes(entry)),

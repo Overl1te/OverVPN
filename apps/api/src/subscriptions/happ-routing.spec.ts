@@ -20,7 +20,7 @@ describe('Happ routing header', () => {
       expect(profile.DirectIp).toEqual(
         entries.length ? ['192.0.2.0/24', '2001:db8::1'] : [],
       );
-      expect(profile.GlobalProxy).toBe(false);
+      expect(profile.GlobalProxy).toBe(true);
     }
   });
 });
